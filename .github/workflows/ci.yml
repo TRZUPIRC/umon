@@ -1,0 +1,83 @@
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: python3 tests/selftest.py
+      - run: python3 tests/test_shed.py
+      - run: python3 tests/test_statuspage.py
+      - run: python3 tests/test_i18n.py
+  py36-syntax:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker run --rm -v "$PWD:/src:ro" python:3.6-slim sh -c 'cp -r /src /tmp/u && python -m compileall -q /tmp/u/app /tmp/u/umon_env.py /tmp/u/umon_shield.py'
+  test-py36:                       # best effort (not officially supported): reported, never blocks a release
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: python:3.6-slim
+            setup: "true"
+          - image: centos:7
+            setup: >-
+              sed -i -e 's/^mirrorlist=/#mirrorlist=/' -e 's|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|' /etc/yum.repos.d/CentOS-*.repo
+              && yum install -y -q python3 openssl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Tests on ${{ matrix.image }} (non-root)
+        env: {SETUP: "${{ matrix.setup }}", IMAGE: "${{ matrix.image }}"}
+        run: |
+          docker run --rm -e SETUP -v "$PWD:/src:ro" "$IMAGE" sh -ec 'eval "$SETUP"; useradd -m t; cp -r /src /tmp/u; chown -R t /tmp/u
+            su t -c "cd /tmp/u && for f in selftest test_shed test_statuspage test_i18n; do python3 tests/\$f.py || exit 1; done"'
+  scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Secrets (Gitleaks)
+        run: docker run --rm --user "$(id -u)" -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --redact
+      - name: Static analysis (Bandit, report only until the findings are triaged)
+        continue-on-error: true
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q bandit==1.8.3
+          /tmp/v/bin/bandit -r app umon_env.py umon_shield.py -ll
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, py36-syntax, scan]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: |
+          V=$(PYTHONPATH=app python3 -c 'import umon; print(umon.VERSION)')
+          test "v$V" = "$GITHUB_REF_NAME"
+          mkdir dist
+          git archive --format=tar.gz --prefix="umon-$V/" -o "dist/umon-$V.tar.gz" HEAD
+          python3 tools/sbom.py > "dist/umon-$V.cdx.json"
+          cd dist && sha256sum "umon-$V.tar.gz" > "umon-$V.tar.gz.sha256"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: {subject-path: "dist/*"}
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+        env: {GH_TOKEN: "${{ github.token }}"}
