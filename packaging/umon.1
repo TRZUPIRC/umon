@@ -1,0 +1,63 @@
+.TH UMON 1 "2026-12" "umon" "umon commands"
+.SH NAME
+umon \- black box and caretaker for one Linux server
+.SH SYNOPSIS
+.B umon
+.I command
+.RI [ options ]
+.SH COMMANDS
+.TP
+.B status \fR[\fB\-s\fR | \fIapp\fR]
+Server and service status.
+.TP
+.B history \fR[\fIkeyword\fR]
+Event history.
+.TP
+.B cap
+Permission matrix.
+.TP
+.B ct
+RAM, CPU and OOM per container.
+.TP
+.B check
+Run the service checks once.
+.TP
+.B mute \fIduration\fR [\fB\-\-critical\fR] [\fIreason\fR] | \fBoff\fR | \fBstatus\fR
+Maintenance pause: hold notifications for the duration (30m, 2h, 1h30m; max 24 h).
+.TP
+.B doctor \fR[\fB\-\-json\fR]
+Self-test.
+.TP
+.B setup \fR[\fIoptions\fR]
+Initial setup (time zone, Telegram, alert thresholds).
+.TP
+.B bb \fR[\fBverify\fR|\fBexport\fR|\fBexport\-key\fR|\fBcheck\fR]
+Black box and signed evidence.
+.TP
+.B q \fIPID\fR | \fBq restore\fR
+Binary quarantine.
+.TP
+.B resume \fIPID\fR, \fBkill \fIPID\fR
+Resume or kill a process.
+.TP
+.B web \fBon\fR|\fBoff\fR|\fBstatus\fR|\fB2fa\fR|\fBallow\fR|\fBaudit\fR|\fBmetrics\fR
+Web UI and its protections.
+.TP
+.B tg \fBsetup\fR|\fBon\fR|\fBoff\fR|\fBstatus\fR
+Telegram bot.
+.TP
+.B upgrade \fIfile\fR [\fB\-\-sha256\fR \fIHEX\fR] [\fB\-\-yes\fR] [\fB\-\-allow\-downgrade\fR]
+Install a new version from a local file (.deb, .tar.gz, .zip) once the checksum matches.
+The checksum comes from \fB\-\-sha256\fR or the \fIfile\fR.sha256 file.
+.TP
+.B uninstall
+Remove umon (.deb package: use apt).
+.SH FILES
+.TP
+.I /opt/umon/config/config.json
+Configuration. Example: /opt/umon/config.example.json.
+.TP
+.I /opt/umon/data
+Ledger, snapshots and event history.
+.SH SEE ALSO
+/opt/umon/README.md

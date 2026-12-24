@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+[ "$1" = "configure" ] || exit 0
+if [ ! -d /run/systemd/system ]; then
+  echo "umon: systemd is not running; finish later with: sudo bash /opt/umon/deploy/install.sh"
+  exit 0
+fi
+# install.sh turns the Telegram bot off; on upgrade, restore it if it was on
+tg_on=0; systemctl is-enabled --quiet umontg.service 2>/dev/null && tg_on=1
+UMON_ALLOW_ROOT=1 UMON_HOME=/opt/umon bash /opt/umon/deploy/install.sh
+systemctl try-restart umondb.service
+if [ "$tg_on" = 1 ]; then systemctl enable --now umontg.service; systemctl try-restart umontg.service; fi
