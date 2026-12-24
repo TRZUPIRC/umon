@@ -1,0 +1,333 @@
+{
+  "language": "en",
+  "heartbeat": {
+    "enabled": false,
+    "url": null,
+    "interval_seconds": 300,
+    "timeout_seconds": 5
+  },
+  "status_page": {"enabled": true, "show_names": true},
+  "interval_seconds": 30,
+  "slow_interval_seconds": 120,
+  "run_user": "",
+  "fast_check_seconds": 2,
+  "slow_if_mem_available_mb": 80,
+  "slow_if_load1": 3.0,
+  "paths": {
+    "disk_path": "/"
+  },
+  "processes": [],
+  "ledger": {
+    "max_lines": 500,
+    "hold_seconds": 20,
+    "loop_gap_seconds": 600,
+    "include_external_restarts": true
+  },
+  "thresholds": {
+    "low_mem_mb": 80,
+    "disk_used_percent": 90,
+    "crash_loop_count": 3,
+    "crash_loop_window_seconds": 1800,
+    "restarts_24h": 5,
+    "numfile_percent": 70,
+    "hung_after_cycles": 3,
+    "restarting_grace_seconds": 30,
+    "cert_days": 14
+  },
+  "tls_check_every_seconds": 300,
+  "logs": {
+    "system_log": "/var/log/messages",
+    "ring_lines": 200,
+    "max_read_bytes": 262144,
+    "excerpt_lines": 20
+  },
+  "journal": {
+    "enabled": true,
+    "timeout_seconds": 5,
+    "window_seconds": 30
+  },
+  "systemctl_timeout_seconds": 5,
+  "crashpy_pending_seconds": 90,
+  "bc_resources": [
+    "numfile",
+    "numproc",
+    "physpages",
+    "kmemsize"
+  ],
+  "redact_extra_patterns": [],
+  "vps": {
+    "cpu_cap_percent": null,
+    "sample_seconds": 1.0,
+    "hot_cpu_percent": 85,
+    "hot_mem_percent": 90,
+    "light_user_percent": 15,
+    "count_nice": false,
+    "hot_load": 8.0,
+    "warn_fork": 20,
+    "hot_cycles": 3,
+    "hot_alert": true,
+    "status": {
+      "cpu_ghz": null,
+      "history_minutes": 60,
+      "group_by": "folder",
+      "folder_depth": 1,
+      "hide": [
+        "sshd"
+      ],
+      "max_rows": 8,
+      "helpers": [],
+      "layout": "new",
+      "project_name": "app",
+      "clusters": [],
+      "other_clusters": [
+        [
+          "sshd",
+          "bash",
+          "su",
+          "sudo",
+          "agetty",
+          "getty*",
+          "login"
+        ],
+        [
+          "systemd*",
+          "rsyslog*",
+          "crond",
+          "dbus*",
+          "udev*"
+        ],
+        [
+          "sendmail",
+          "sm-*",
+          "oidentd",
+          "saslauthd"
+        ]
+      ],
+      "decimals": 1,
+      "disk": true,
+      "disk_ttl_seconds": 900,
+      "top_folders": 5,
+      "top_root": "/",
+      "disk_paths": {},
+      "rename": {},
+      "hide_rows": []
+    },
+    "labels": [],
+    "guardian": {
+      "enabled": true,
+      "watch_seconds": 5,
+      "hold_seconds": 15,
+      "cooldown_seconds": 600,
+      "probe_seconds": 3,
+      "count_nice": false,
+      "protect_ssh": true
+    },
+    "ignore_units": []
+  },
+  "trends": {
+    "enabled": false
+  },
+  "evidence": {
+    "verify_hours": 0
+  },
+  "containers": {
+    "enabled": false
+  },
+  "clock": {
+    "enabled": false
+  },
+  "reboot": {
+    "enabled": false
+  },
+  "disk_forecast": {
+    "enabled": false,
+    "days": 7
+  },
+  "mem_leak": {
+    "enabled": false,
+    "hours": 6,
+    "min_growth_mb": 50,
+    "min_growth_percent": 20
+  },
+  "cpu_wait": {
+    "enabled": false,
+    "steal_percent": 20,
+    "iowait_percent": 30,
+    "minutes": 10
+  },
+  "security": {
+    "enabled": false,
+    "auth_log": "",
+    "fail_threshold": 10,
+    "window_minutes": 10,
+    "watch_files": [
+      "/etc/passwd",
+      "/etc/shadow",
+      "/etc/group",
+      "/etc/sudoers",
+      "/etc/ssh/sshd_config",
+      "/root/.ssh/authorized_keys"
+    ]
+  },
+  "checks": {
+    "enabled": false,
+    "every_seconds": 120,
+    "timeout_seconds": 5,
+    "fail_after": 2,
+    "targets": [
+      {
+        "name": "website",
+        "type": "url",
+        "url": "https://example.com/",
+        "cert_days": 14
+      },
+      {
+        "name": "irc-ssl",
+        "type": "tls",
+        "host": "127.0.0.1",
+        "port": 6697
+      },
+      {
+        "name": "ssh",
+        "type": "port",
+        "host": "127.0.0.1",
+        "port": 22
+      },
+      {
+        "name": "my-domain",
+        "type": "domain",
+        "domain": "example.com",
+        "days": 30
+      },
+      {
+        "name": "db-backup",
+        "type": "backup",
+        "path": "/var/backups/db-*.gz",
+        "max_age_hours": 26,
+        "min_size_kb": 1
+      }
+    ],
+    "inode_percent": 90,
+    "inode_paths": [
+      "/"
+    ],
+    "security_updates": false
+  },
+  "alerts": {
+    "enabled": false,
+    "dedup_minutes": 30,
+    "stable_minutes": 5,
+    "repeat_hours": 6,
+    "quiet": {
+      "from": "",
+      "to": ""
+    },
+    "webhook_url": "",
+    "discord_url": "",
+    "ntfy_url": "",
+    "summary": "off",
+    "summary_at": "07:05"
+  },
+  "telegram": {
+    "enabled": false,
+    "bot_token": "",
+    "chat_id": "",
+    "allowed_users": []
+  },
+  "version": "2.4.26",
+  "web": {
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 8787
+  },
+  "guard": {
+    "enabled": true,
+    "auto_freeze": false,
+    "self_heal": false
+  },
+  "shed": {
+    "mode": "off",
+    "tier1": {
+      "default_class": "medium",
+      "min_gain_mb": 20,
+      "services": [
+        {
+          "name": "myapp",
+          "comm": "myapp",
+          "class": "low",
+          "recover": "auto"
+        },
+        {
+          "name": "database",
+          "comm": "redis-server",
+          "class": "medium",
+          "recover": "auto"
+        },
+        {
+          "name": "proxy",
+          "comm": "nginx",
+          "class": "high",
+          "recover": "manual"
+        },
+        {
+          "name": "sshd",
+          "comm": "sshd",
+          "class": "never"
+        }
+      ]
+    },
+    "pace": {
+      "hold_seconds": 6,
+      "settle_seconds": 10,
+      "settle_t2_seconds": 5,
+      "max_actions_per_hour": 12
+    },
+    "recover": {
+      "mode": "auto",
+      "calm_seconds": 90,
+      "headroom": 1.5,
+      "reserve_mb": 40
+    },
+    "tier2": {
+      "last_gasp": true,
+      "beacon_udp": "",
+      "ladder": [
+        {
+          "modules": [
+            "disk_scan",
+            "trends",
+            "evidence_verify",
+            "alert_summary",
+            "tls_checks",
+            "pkg_updates"
+          ]
+        },
+        {
+          "modules": [
+            "web",
+            "metrics",
+            "containers",
+            "security",
+            "journal"
+          ]
+        },
+        {
+          "modules": [
+            "tg_bot",
+            "guardian_probe",
+            "guard_scan",
+            "self_heal"
+          ]
+        },
+        {
+          "modules": [
+            "alerts",
+            "heartbeat",
+            "cloud"
+          ],
+          "last_gasp": true
+        }
+      ]
+    }
+  }
+}

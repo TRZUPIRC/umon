@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+case "$1" in
+  remove|purge)
+    rm -f /etc/systemd/system/umondb.service /etc/systemd/system/umonweb.service /etc/systemd/system/umontg.service \
+          /etc/systemd/system/umon-helper.service /etc/systemd/system/umon-helper.socket /usr/local/bin/umon
+    [ -L /opt/umon/install.sh ] && rm -f /opt/umon/install.sh
+    [ -L /opt/umon/uninstall.sh ] && rm -f /opt/umon/uninstall.sh
+    find /opt/umon/app -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true
+    if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
+    ;;
+esac
+if [ "$1" = "purge" ]; then rm -rf /opt/umon; fi

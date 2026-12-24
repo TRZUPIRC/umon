@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+[ "$1" = "remove" ] || exit 0
+if [ -d /run/systemd/system ]; then
+  for u in umontg.service umondb.service umonweb.service umon-helper.socket umon-helper.service; do
+    systemctl disable --now "$u" >/dev/null 2>&1 || true
+  done
+fi
+pkill -f "[u]mon\.(cli|web|collector|ctl|helper)" 2>/dev/null || true
