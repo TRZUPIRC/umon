@@ -1,0 +1,1 @@
+# Aturan ProGuard TrzUp
